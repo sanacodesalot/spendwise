@@ -26,8 +26,23 @@ def init_db():
 def home():
     conn = get_db()
     expenses = conn.execute("SELECT * FROM expenses ORDER BY id DESC").fetchall()
+    totals = conn.execute(
+        "SELECT category, SUM(amount) AS total FROM expenses "
+        "GROUP BY category ORDER BY total DESC"
+    ).fetchall()
+    grand_total = conn.execute("SELECT SUM(amount) FROM expenses").fetchone()[0] or 0
     conn.close()
-    return render_template("index.html", expenses=expenses)
+    return render_template(
+        "index.html", expenses=expenses, totals=totals, grand_total=grand_total
+    )
+
+@app.route("/delete/<int:expense_id>", methods=["POST"])
+def delete(expense_id):
+    conn = get_db()
+    conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("home"))
 
 @app.route("/add", methods=["POST"])
 def add():

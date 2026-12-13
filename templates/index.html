@@ -18,10 +18,23 @@
     <button type="submit">Add</button>
   </form>
 
+    <h2>Totals</h2>
+  <p><strong>Total spent: ₹{{ "%.2f"|format(grand_total) }}</strong></p>
+  <ul>
+    {% for t in totals %}
+      <li>{{ t.category }}: ₹{{ "%.2f"|format(t.total) }}</li>
+    {% endfor %}
+  </ul>
+
   <h2>Expenses</h2>
   <ul>
     {% for e in expenses %}
-      <li>{{ e.title }} - ₹{{ e.amount }} ({{ e.category }})</li>
+      <li>
+        {{ e.title }} - ₹{{ e.amount }} ({{ e.category }})
+        <form action="{{ url_for('delete', expense_id=e.id) }}" method="POST" style="display:inline">
+          <button type="submit">Delete</button>
+        </form>
+      </li>
     {% else %}
       <li>No expenses yet.</li>
     {% endfor %}
