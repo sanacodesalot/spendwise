@@ -31,10 +31,19 @@ def home():
         "GROUP BY category ORDER BY total DESC"
     ).fetchall()
     grand_total = conn.execute("SELECT SUM(amount) FROM expenses").fetchone()[0] or 0
-    conn.close()
+    conn.close()    
+    labels = [t["category"] for t in totals]
+    values = [t["total"] for t in totals]
     return render_template(
-        "index.html", expenses=expenses, totals=totals, grand_total=grand_total
+        "index.html",
+        expenses=expenses,
+        totals=totals,
+        grand_total=grand_total,
+        labels=labels,
+        values=values,
     )
+    
+    
 
 @app.route("/delete/<int:expense_id>", methods=["POST"])
 def delete(expense_id):
