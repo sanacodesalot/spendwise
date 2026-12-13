@@ -1,11 +1,32 @@
+import sqlite3
 from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
+DATABASE = "spendwise.db"
 
-expenses = []  # temporary storage, resets when the server restarts
+def get_db():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    conn = get_db()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            amount REAL NOT NULL,
+            category TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
 
 @app.route("/")
 def home():
+    conn = get_db()
+    expenses = conn.execute("SELECT * FROM expenses ORDER BY id DESC").fetchall()
+    conn.close()
     return render_template("index.html", expenses=expenses)
 
 @app.route("/add", methods=["POST"])
@@ -13,8 +34,19 @@ def add():
     title = request.form["title"]
     amount = float(request.form["amount"])
     category = request.form["category"]
-    expenses.append({"title": title, "amount": amount, "category": category})
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO expenses (title, amount, category) VALUES (?, ?, ?)",
+        (title, amount, category),
+    )
+    conn.commit()
+    conn.close()
     return redirect(url_for("home"))
 
+@app.route("/about")
+def about():
+    return "<p>SpendWise helps you track your expenses.</p>"
+
 if __name__ == "__main__":
+    init_db()
     app.run(debug=True)
