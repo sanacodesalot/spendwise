@@ -2,8 +2,7 @@
 
 A web app for tracking personal expenses, with category totals and a spending chart.
 
-**Live demo:** (add your link here after deploying)
-
+**Live demo:** https://sanarasheed.pythonanywhere.com
 ![SpendWise screenshot](screenshot.png)
 
 ## Features
